@@ -1,0 +1,2 @@
+# m365-invoice-sync-sharepoint
+M365の請求書ファイルをSharePointへ同期するAutomation。汎用に作りつつ、任意のテナントへの導入支援も含める事で実用的にすぐ使える状態を目指す。
