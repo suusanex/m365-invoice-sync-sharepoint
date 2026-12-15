@@ -1,12 +1,23 @@
 $ErrorActionPreference='Stop'
 $env:IDENTITY_ENDPOINT='http://localhost/identity'
 $env:IDENTITY_HEADER='fixture'
-function Invoke-RestMethod { @{access_token='fixture'} }
+function Invoke-RestMethod {
+    [CmdletBinding()]
+    param($Uri,$Headers,$MaximumRedirection,$TimeoutSec)
+    Check ($Uri -in 'http://localhost/identity?resource=https://management.azure.com/','http://localhost/identity?resource=https://graph.microsoft.com/')
+    Check ($Headers.Metadata -eq 'true' -and $Headers['X-IDENTITY-HEADER'] -eq 'fixture')
+    Check ($MaximumRedirection -eq 0 -and $TimeoutSec -eq 30)
+    @{access_token='fixture'}
+}
 $state=@{files=@{}; calls=@(); fault=''}
 function Reply($body,$status=200) {
     @{StatusCode=$status; Content=($body | ConvertTo-Json -Depth 8 -Compress)}
 }
-function Invoke-WebRequest($Uri,$Headers,$Method,$Body) {
+function Invoke-WebRequest {
+    [CmdletBinding()]
+    param($Uri,$Headers,$Method,$Body,$ContentType,$MaximumRedirection,[switch]$SkipHttpErrorCheck,$TimeoutSec)
+    Check ($MaximumRedirection -eq 0 -and $SkipHttpErrorCheck -and $TimeoutSec -eq 90)
+    if ($Method -eq 'PUT') { Check ($ContentType -eq 'application/pdf' -and $Body -is [byte[]]) }
     $state.calls += "$Method $Uri"
     $path=$Uri.AbsolutePath
     if ($Uri.Host -eq 'files.example') {
